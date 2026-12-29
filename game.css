@@ -26,6 +26,10 @@ h1 {
 }
 #brothers { width:min(100%,160vh); position:absolute; bottom:20%; pointer-events:none }
 footer { position:absolute; bottom:4%; display:flex; align-items:center; flex-direction:column; gap:2.6vh }
+.modes { display:flex; gap:3vw }
+.modes button { font-size:clamp(15px,min(4vw,4vmin),42px); padding:.62em .85em }
+#quickMode { color:white; background:#052540; border-radius:20px; max-width:95vw }
+#quickMode form { display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:20px }
 #movie,#chase { height:100dvh; background:#031524; overflow:hidden }
 #gallery img { max-width:100%; max-height:calc(100dvh - 60px); margin-top:55px }
 video,#action { width:100%; height:100%; object-fit:contain }
@@ -36,6 +40,7 @@ p { font-size:clamp(14px,2.3vmin,20px) }
 #score { position:absolute; top:12%; background:#051e34ec; border-radius:18px; padding:10px 18px; max-width:95% }
 #strikes { position:absolute; bottom:5%; width:94%; display:flex; justify-content:space-around }
 #strikes button { width:46%; padding:1em 0; font-size:clamp(16px,3vmin,32px); touch-action:none }
+#strikes:has(button[hidden]) button { width:75% }
 #strikes button.ready { background:#ffbe1c; border-color:white; color:#152e43; box-shadow:0 0 20px #ffbe1c }
 #cast { display:grid; grid-template-columns:repeat(4,1fr); gap:1vmin; width:min(94vw,78vh); margin:1vh 0 }
 #cast button {
@@ -49,6 +54,8 @@ p { font-size:clamp(14px,2.3vmin,20px) }
 }
 #cast button:disabled { opacity:.45; outline:3px solid #61e6ff }
 #selection,#expedition { padding:55px 0 15px }
+#mission { font-size:clamp(16px,3vmin,30px); font-variant-numeric:tabular-nums }
+#objective { color:#fff3ac; padding:0 6px }
 #maps { display:flex; gap:1vw }
 #maps canvas { width:min(48vw,72vh); display:block; border-radius:4%; border:3px solid var(--player); touch-action:none }
 #maps div { color:var(--player); font-size:clamp(15px,2.6vmin,24px) }
@@ -60,16 +67,21 @@ dialog::backdrop { background:#031424ba; backdrop-filter:blur(4px) }
   #brothers { width:126%; bottom:36% }
   #home { position:relative; overflow:hidden }
   h1 { top:24% }
-  footer { bottom:10% }
+  footer { bottom:8% }
+  .modes { flex-direction:column; gap:18px }
+  .modes button { font-size:clamp(17px,4.6vw,32px) }
   #maps { flex-direction:column; gap:6px }
-  #maps canvas { width:min(94vw,calc(50dvh - 106px)) }
+  #maps canvas { width:min(94vw,calc(50dvh - 119px)) }
   #strikes { bottom:14% }
 }
+#maps.solo canvas { width:min(94vw,72dvh) }
 @media (max-height:520px) {
   #score { top:0; max-width:58% }
   #selection,#expedition { padding:4px 0 }
   #cast { width:min(90vw,75vh) }
   #maps canvas { width:min(47vw,69vh) }
+  #maps.solo canvas { width:min(94vw,65dvh) }
+  #mission { max-width:58%; font-size:15px }
   #strikes { bottom:2% }
   #strikes button { padding:.65em 0 }
 }

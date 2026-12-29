@@ -11,10 +11,21 @@
   <h1>ДИНО-ПОБЕГ</h1>
   <canvas width="1280" height="720" id="brothers"></canvas>
   <footer>
-    <button class="gold" id="start">Играть вдвоём</button>
+    <div class="modes">
+      <button class="gold" id="solo">Играть одному</button>
+      <button class="gold" id="start">Играть вдвоём</button>
+    </div>
     <button id="quick">Поиск союзников</button>
   </footer>
 </section>
+<dialog id="quickMode">
+  <h2>Поиск союзников</h2>
+  <form method="dialog">
+    <button value="1">Одному</button>
+    <button value="2">Вдвоём</button>
+    <button value="">Назад</button>
+  </form>
+</dialog>
 <section id="gallery" hidden>
   <img src="team.png" alt="Команда Дино-побега">
 </section>
@@ -35,7 +46,7 @@
 <section id="expedition" hidden>
   <h2 id="mission"></h2>
   <div id="maps"></div>
-  <p>Нажимайте на своей карте или используйте клавиши. Обходите джипы!</p>
+  <p id="objective"></p>
 </section>
 <section id="result" hidden>
   <h2 id="message"></h2>
