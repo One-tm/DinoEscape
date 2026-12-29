@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дино-побег</title>
 <link rel="icon" href="thumbnail.png">
-<link rel="stylesheet" href="game.css?v=3">
-<link rel="preload" href="game.js?v=3" as="script">
+<link rel="stylesheet" href="game.css?v=4">
+<link rel="preload" href="game.js?v=4" as="script">
 <body>
 <section id="home">
   <nav><button id="teamButton">Команда</button><a href="map.html">Карта острова</a></nav>
@@ -16,7 +16,8 @@
       <button class="gold" id="solo" onclick="this.disabled=true; this.textContent='Загрузка…'">Играть одному</button>
       <button class="gold" id="start">Играть вдвоём</button>
     </div>
-    <button id="quick">Поиск союзников</button>
+    <div><select id="location" aria-label="Локация"></select>
+    <button id="quick">Поиск на карте</button></div>
   </footer>
 </section>
 <dialog id="quickMode">
@@ -55,9 +56,20 @@
   <p id="detail"></p>
   <button class="gold" id="next"></button>
 </section>
+<section id="wild" hidden>
+  <h2 id="progress"></h2>
+  <div id="views"></div>
+  <p id="hint"></p>
+</section>
+<section id="cartoon" hidden>
+  <canvas id="scene" width="1280" height="720"></canvas>
+  <button id="forward">Пропустить ›</button>
+</section>
+<button id="sound" aria-label="Звук" aria-pressed="true">🔊</button>
 <button id="back" hidden>‹ Меню</button>
 <button id="pause" hidden>Пауза</button>
 <dialog id="breakTime"><button class="gold" id="resume">Продолжить</button></dialog>
-<script src="game.js?v=3" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=3&quot;&gt;Повторить&lt;/a&gt;'"></script>
+<script src="adventure.js?v=4"></script>
+<script src="game.js?v=4" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=4&quot;&gt;Повторить&lt;/a&gt;'"></script>
 </body>
 </html>

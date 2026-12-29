@@ -33,7 +33,8 @@ function show(id) {
   video.pause()
   for (const section of document.querySelectorAll('section')) section.hidden = section.id !== id
   get('back').hidden = id === 'home'
-  get('pause').hidden = !['chase','expedition'].includes(id)
+  get('pause').hidden = !['chase','expedition','wild','cartoon'].includes(id)
+  if (id!=='wild') releasePads()
   window.scrollTo(0,0)
 }
 
@@ -54,13 +55,14 @@ get('pause').onclick = pause
 window.addEventListener('blur',pause)
 get('back').onclick = () => show('home')
 get('teamButton').onclick = () => show('gallery')
-get('solo').onclick = () => {
-  playerCount = 1
-  startChase()
-}
+setupAdventure()
+get('solo').onclick = () => startGame(1)
 get('start').onclick = () => startGame(2)
 function startGame(count) {
   playerCount = count
+  const choice = get('location').value
+  if (choice!=='chase') return enterWorld(Number(choice))
+  if (count===1) return startChase()
   show('movie')
   video.currentTime = 0
   video.play().catch(() => {
@@ -136,7 +138,10 @@ function strike(i) {
     ready[i] = true
     return
   }
-  if (inRange(fighters[i])) fighters[i].hit = elapsed
+  if (inRange(fighters[i])) {
+    fighters[i].hit = elapsed
+    effect('hit')
+  }
 }
 
 strikes.forEach((button,i) => {
@@ -187,7 +192,7 @@ function chaseFrame() {
   })
   if (!active) return
   if (fighters.every(f=>f.hit!==null && elapsed-f.hit>.8)) {
-    if (round === 3) result('Оторвались!',playerCount === 1 ? 'Выберите героя для поисков на острове.' : 'Выберите двух героев для поисков на острове.','К команде',chooseTeam)
+    if (round === 3) playScene(0,()=>enterWorld(0))
     else {
       round++
       resetWave()
@@ -397,6 +402,7 @@ function move(player,i,dt) {
   player.x = Math.min(.93,Math.max(.07,player.x+dx*scale))
   player.y = Math.min(.91,Math.max(.09,player.y+dy*scale))
   if (elapsed>player.immune && patrols.some(car=>distance(player,car)<.063)) {
+    effect('hit')
     lives--
     player.immune = elapsed+4
     player.x = .42+i*.16
@@ -405,6 +411,7 @@ function move(player,i,dt) {
     return
   }
   if (bonus && distance(player,bonus)<.075) {
+    effect('pop')
     stars++
     if (stars%3 === 0) lives = Math.min(5,lives+1)
     placeBonus()
@@ -424,6 +431,7 @@ function move(player,i,dt) {
       if (allies[found].aid<1.5) return
     }
     player.score++
+    effect('pop')
     const [friend] = allies.splice(found,1)
     if (isEscort()) player.passenger = friend
     else rescued++
@@ -567,8 +575,10 @@ function mapFrame(dt) {
   else if (evacuate && players.every(p=>distance(p,port)<.105)) {
     if (levelIndex+1 < levels.length) {
       result('Уровень '+(levelIndex+1)+' пройден!', 'Собрано звёзд — '+stars+'. Дальше — '+levels[levelIndex+1].name+'.','Уровень '+(levelIndex+2),()=>{
-        levelIndex++
-        startExpedition()
+        playScene(levelIndex%worlds.length,()=>{
+          levelIndex++
+          startExpedition()
+        })
       })
     } else {
       result('Команда спасена!', 'Все уровни пройдены!', 'Новая команда',chooseTeam)
@@ -585,6 +595,8 @@ function frame(now) {
     if (screen==='home') menuFrame()
     if (screen==='chase') chaseFrame()
     if (screen==='expedition') mapFrame(dt)
+    if (screen==='wild') wildFrame(dt)
+    if (screen==='cartoon') cartoonFrame()
   }
   requestAnimationFrame(frame)
 }
