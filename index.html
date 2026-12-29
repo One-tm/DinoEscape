@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дино-побег</title>
 <link rel="icon" href="thumbnail.png">
-<link rel="stylesheet" href="game.css?v=4">
-<link rel="preload" href="game.js?v=4" as="script">
+<link rel="stylesheet" href="game.css?v=5">
+<link rel="preload" href="game.js?v=5" as="script">
 <body>
 <section id="home">
   <nav><button id="teamButton">Команда</button><a href="map.html">Карта острова</a></nav>
@@ -68,8 +68,17 @@
 <button id="sound" aria-label="Звук" aria-pressed="true">🔊</button>
 <button id="back" hidden>‹ Меню</button>
 <button id="pause" hidden>Пауза</button>
-<dialog id="breakTime"><button class="gold" id="resume">Продолжить</button></dialog>
-<script src="adventure.js?v=4"></script>
-<script src="game.js?v=4" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=4&quot;&gt;Повторить&lt;/a&gt;'"></script>
+<dialog id="breakTime">
+  <div id="rules">
+    <p>Шустрик · A/D бег · W прыжок · F огонь · G строить · H бросить · R ломать</p>
+    <p>Дымок · ←/→ бег · ↑ прыжок · J огонь · K строить · L бросить · I ломать</p>
+    <p>Находка +25 · Грабитель +100 · Попадание кубиком +150</p>
+    <p>Каждые 250 очков — щит на 12 с и 5 кубиков. Каждые 500 — ещё и турбоогонь на 20 с.</p>
+  </div>
+  <button class="gold" id="resume">Продолжить</button>
+</dialog>
+<script src="combat.js?v=5"></script>
+<script src="adventure.js?v=5"></script>
+<script src="game.js?v=5" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=5&quot;&gt;Повторить&lt;/a&gt;'"></script>
 </body>
 </html>

@@ -72,8 +72,10 @@ dialog::backdrop { background:#031424ba; backdrop-filter:blur(4px) }
 #views>div { display:flex; justify-content:space-between; flex-wrap:wrap; width:min(98vw,calc((100dvh - 210px)*1.77)) }
 #views.pair>div { width:min(49vw,calc((100dvh - 210px)*1.77)) }
 #views canvas { width:100%; border-radius:15px; border:2px solid var(--color) }
-#views button { touch-action:none; margin-top:6px; width:24%; font-size:21px; padding:9px; color:var(--color) }
-#views button:last-child { margin-left:20%; background:#fff18a; color:#342118 }
+#views button { touch-action:none; margin-top:6px; width:12%; font-size:clamp(14px,2.4vmin,22px); padding:7px 0; color:var(--color) }
+#views button:nth-child(5) { width:21%; background:#fff18a; color:#342118 }
+#rules { max-width:660px; margin-bottom:22px; background:#052540; color:white; padding:12px; border-radius:16px }
+body:has(#wild[hidden]) #rules { display:none }
 #wild { padding-top:55px }
 #progress { font-size:clamp(16px,3vmin,27px) }
 #hint { font-size:clamp(13px,2vmin,18px) }

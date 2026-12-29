@@ -18,7 +18,7 @@ function effect(kind) {
   if (!audible || !audioContext) return
   const sounds = {
     jump:[175,590,.16], pop:[560,1380,.105], hit:[165,32,.24],
-    squeak:[980,215,.27], spring:[90,940,.36]
+    squeak:[980,215,.27], spring:[90,940,.36], blast:[690,68,.11], snap:[265,90,.07]
   }
   const [from,to,length] = sounds[kind]
   const start = audioContext.currentTime
@@ -46,7 +46,7 @@ function releasePads() {
 }
 
 function setupAdventure() {
-  panorama = loadImage('worlds.png')
+  panorama = loadImage('brick-worlds.png')
   worlds.forEach((world,i)=>get('location').add(new Option((i+1)+'. '+world.name,i)))
   get('location').add(new Option('Погоня','chase'))
   window.addEventListener('pointerdown',enableAudio)
@@ -67,14 +67,16 @@ function setupAdventure() {
     canvas.width = 960
     canvas.height = 540
     panel.append(canvas)
-    for (const [action,label] of ['◀','▶','↑'].entries()) {
+    for (const [action,label] of ['◀','▶','↑','Огонь','🧱','↗','🔨'].entries()) {
       const button = document.createElement('button')
       button.textContent = label
+      if (action>=3) button.title = actionLabels[action-3]+' · '+actionKeys[i][action-3].slice(3)
       button.onpointerdown = event => {
         event.preventDefault()
         button.setPointerCapture(event.pointerId)
         pads[i].add(action)
         if (action===2) runners[i].jumpQueued = true
+        if (action>=3) runners[i].actions.add(action-3)
         ready[i] = true
       }
       button.onlostpointercapture = () => pads[i].delete(action)
@@ -86,6 +88,14 @@ function setupAdventure() {
   }
   window.addEventListener('keydown',event=>{
     if (screen!=='wild' || get('breakTime').open) return
+    const owner = actionKeys.findIndex(group=>group.includes(event.code))
+    if (owner>=0 && owner<playerCount) {
+      event.preventDefault()
+      ready[owner] = true
+      keys.add(event.code)
+      if (!event.repeat) runners[owner].actions.add(actionKeys[owner].indexOf(event.code))
+      return
+    }
     const group = controls.findIndex(c=>c.includes(event.code))
     if (group<0 && event.code!=='Space') return
     event.preventDefault()
@@ -108,6 +118,7 @@ function enterWorld(index) {
   collected = 0
   quota = 32+index*4
   lives = 6
+  resetCombat()
   shelves = []
   for (let i=0;i<16;i++) {
     const x = 170+i*295
@@ -116,7 +127,7 @@ function enterWorld(index) {
   }
   enemies = Array.from({length:6+index},(_,i)=>({base:530+i*(width-800)/(6+index)}))
   loot = shelves.filter((_,i)=>i%2===0).map(shelf=>({shelf,until:0}))
-  get('hint').textContent = worlds[index].rule+' · '+(playerCount===2?'WAD / ← ↑ →':'A D или ← → · Прыжок W, ↑ или пробел')+' · Двойной прыжок'
+  get('hint').textContent = (playerCount===2?'WAD / ← ↑ →':'A D · W или пробел')+' · Двойной прыжок · 🧱 Строить · ↗ Бросить · 🔨 Ломать · Правила в паузе'
   effect('spring')
   wildFrame(0)
 }
@@ -134,7 +145,11 @@ function stepRunner(p,i,dt) {
   p.jumpQueued = false
   p.vx += (direction*335-p.vx)*Math.min(1,dt*(worldIndex===4?3:25))
   const wind = worldIndex===2 && p.y<ground ? 105*Math.sin(elapsed*1.3) : 0
+  const lastX = p.x
   p.x = Math.min(width-50,Math.max(50,p.x+(p.vx+wind)*dt))
+  for (const b of bricks) {
+    if (p.y>b.y && Math.abs(p.x-b.x)<52 && Math.abs(lastX-b.x)>=52) p.x = lastX
+  }
   const lastY = p.y
   p.vy += (worldIndex===3?980:1550)*dt
   p.y += p.vy*dt
@@ -143,6 +158,9 @@ function stepRunner(p,i,dt) {
     p.vy = 0
   }
   let floor = ground
+  for (const b of bricks) {
+    if (Math.abs(p.x-b.x)<52 && lastY<=b.y && p.y>=b.y) floor = Math.min(floor,b.y)
+  }
   for (const s of shelves) {
     if (Math.abs(p.x-s.x)<110 && lastY<=s.y && p.y>=s.y) floor = Math.min(floor,s.y)
   }
@@ -153,15 +171,13 @@ function stepRunner(p,i,dt) {
   for (const item of loot) {
     if (item.until>elapsed || Math.abs(p.x-item.shelf.x)>56 || Math.abs(p.y-item.shelf.y)>55) continue
     collected++
+    award(p,25)
     item.until = elapsed+24
     if (collected%5===0) lives = Math.min(6,lives+1)
     effect('pop')
   }
   if (p.immune<=elapsed && enemies.some(e=>Math.abs(p.x-e.x)<46 && Math.abs(p.y-25-e.y)<40)) {
-    lives--
-    p.immune = elapsed+4
-    p.vy = -440
-    effect('hit')
+    hurt(p)
   }
 }
 
@@ -191,6 +207,16 @@ function ledge(ctx,x,y,w,world) {
   ctx.fill()
   ctx.fillStyle = '#ffffff6b'
   ctx.fillRect(x+10,y+2,w-20,4)
+  const start = Math.max(x,Math.floor((-ctx.getTransform().e-80)/50)*50)
+  const end = Math.min(x+w,1020-ctx.getTransform().e)
+  for (let bx=start;bx<end;bx+=50) {
+    ctx.fillStyle = '#28112d66'
+    ctx.fillRect(bx,y,3,w>960?75:30)
+    ctx.fillStyle = world.top
+    ctx.fillRect(bx+13,y-7,24,9)
+    ctx.fillStyle = '#ffffff88'
+    ctx.fillRect(bx+14,y-7,22,3)
+  }
 }
 
 function drawWorld(ctx,hero) {
@@ -214,6 +240,7 @@ function drawWorld(ctx,hero) {
     if (until<=elapsed) ctx.fillText(world.item,shelf.x,shelf.y-18+5*Math.sin(elapsed*4))
   }
   for (const e of enemies) ctx.fillText(worldIndex===5?'☄️':'🦀',e.x,e.y+17)
+  drawCombat(ctx,camera)
   runners.forEach((p,i)=>{
     ctx.fillStyle = colors[i]
     ctx.beginPath()
@@ -222,10 +249,11 @@ function drawWorld(ctx,hero) {
     ctx.globalAlpha = p.immune>elapsed ? .55 : 1
     sprite(ctx,2+i,p.x,p.y,154,p.left,Math.sin(elapsed*18)*p.vx*.00017)
     ctx.globalAlpha = 1
+    drawGear(ctx,p)
   })
   ctx.restore()
   ctx.fillStyle = '#032239d9'
-  ctx.fillRect(0,0,960,44)
+  ctx.fillRect(0,0,960,73)
   ctx.fillStyle = colors[runners.indexOf(hero)]
   ctx.font = 'bold 25px sans-serif'
   ctx.fillText(names[runners.indexOf(hero)],16,30)
@@ -236,6 +264,7 @@ function drawWorld(ctx,hero) {
   }
   ctx.fillStyle = '#ffdb24'
   ctx.fillRect(180+740*hero.x/width,10,12,24)
+  drawScore(ctx,hero)
 }
 
 function wildFrame(dt) {
@@ -253,18 +282,21 @@ function wildFrame(dt) {
     e.x = e.base+150*Math.sin(elapsed*(.85+worldIndex*.1)+i)
     e.y = worldIndex===5 ? (elapsed*235+i*197)%570 : ground-22
   })
-  if (active) runners.forEach((p,i)=>stepRunner(p,i,dt))
+  if (active) {
+    runners.forEach((p,i)=>stepRunner(p,i,dt))
+    updateCombat(dt)
+  }
   runners.forEach((p,i)=>drawWorld(views[i].ctx,p))
   const left = Math.max(0,Math.ceil(300-elapsed))
   const clock = Math.floor(left/60)+':'+String(left%60).padStart(2,'0')
   const world = worlds[worldIndex]
   const label = !active && playerCount===2 ? 'Оба игрока, нажмите движение' : world.name+' · '+clock
   get('progress').textContent = label+' · '+world.item+' '+collected+'/'+quota+' · ♥ '+Math.max(0,lives)
-  if (lives<=0) result('Попались!', 'Каждые пять находок возвращают жизнь.', 'Ещё раз',()=>enterWorld(worldIndex))
+  if (lives<=0) result('Попались!', standings(), 'Ещё раз',()=>enterWorld(worldIndex))
   else if (!left && collected>=quota) {
     playScene(worldIndex,()=>{
-      if (worldIndex+1<worlds.length) enterWorld(worldIndex+1)
-      else result('Побег удался!', 'Шустрик и Дымок добрались домой.', 'В меню',()=>show('home'))
+      if (worldIndex+1<worlds.length) result('Уровень пройден!',standings(),'Дальше',()=>enterWorld(worldIndex+1))
+      else result('Побег удался!', standings(), 'В меню',()=>show('home'))
     })
   }
 }
