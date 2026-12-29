@@ -4,7 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дино-побег</title>
 <link rel="icon" href="thumbnail.png">
-<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="game.css?v=3">
+<link rel="preload" href="game.js?v=3" as="script">
 <body>
 <section id="home">
   <nav><button id="teamButton">Команда</button><a href="map.html">Карта острова</a></nav>
@@ -12,7 +13,7 @@
   <canvas width="1280" height="720" id="brothers"></canvas>
   <footer>
     <div class="modes">
-      <button class="gold" id="solo">Играть одному</button>
+      <button class="gold" id="solo" onclick="this.disabled=true; this.textContent='Загрузка…'">Играть одному</button>
       <button class="gold" id="start">Играть вдвоём</button>
     </div>
     <button id="quick">Поиск союзников</button>
@@ -20,6 +21,7 @@
 </section>
 <dialog id="quickMode">
   <h2>Поиск союзников</h2>
+  <select id="levelChoice" aria-label="Начальный уровень"></select>
   <form method="dialog">
     <button value="1">Одному</button>
     <button value="2">Вдвоём</button>
@@ -30,7 +32,7 @@
   <img src="team.png" alt="Команда Дино-побега">
 </section>
 <section id="movie" hidden>
-  <video src="intro.mp4" playsinline preload="metadata"></video>
+  <video src="intro.mp4" playsinline preload="none"></video>
   <button id="skip">Пропустить ›</button>
 </section>
 <section id="chase" hidden>
@@ -56,6 +58,6 @@
 <button id="back" hidden>‹ Меню</button>
 <button id="pause" hidden>Пауза</button>
 <dialog id="breakTime"><button class="gold" id="resume">Продолжить</button></dialog>
-<script src="game.js"></script>
+<script src="game.js?v=3" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=3&quot;&gt;Повторить&lt;/a&gt;'"></script>
 </body>
 </html>

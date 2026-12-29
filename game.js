@@ -54,7 +54,10 @@ get('pause').onclick = pause
 window.addEventListener('blur',pause)
 get('back').onclick = () => show('home')
 get('teamButton').onclick = () => show('gallery')
-get('solo').onclick = () => startGame(1)
+get('solo').onclick = () => {
+  playerCount = 1
+  startChase()
+}
 get('start').onclick = () => startGame(2)
 function startGame(count) {
   playerCount = count
@@ -73,11 +76,19 @@ get('quick').onclick = () => {
 quickMode.onclose = () => {
   if (!quickMode.returnValue) return
   playerCount = Number(quickMode.returnValue)
-  chooseTeam()
+  chooseTeam(Number(get('levelChoice').value))
 }
-get('undo').onclick = chooseTeam
+get('undo').onclick = () => chooseTeam(levelIndex)
 
 function sprite(ctx,index,x,y,width,reverse=false,angle=0) {
+  if (!actors.naturalWidth) {
+    ctx.save()
+    ctx.textAlign = 'center'
+    ctx.font = Math.min(96,width*.65)+'px sans-serif'
+    ctx.fillText(['🚙','🦕','🦖','🦖','🪨'][index],x,y)
+    ctx.restore()
+    return
+  }
   const box = boxes[index]
   const height = width * box[3]/box[2]
   ctx.save()
@@ -107,6 +118,7 @@ function startChase() {
   lives = 3
   round = 1
   resetWave()
+  chaseFrame()
 }
 
 function resetWave() {
@@ -145,7 +157,11 @@ function chaseFrame() {
     ctx.save()
     ctx.translate(1280*(i+i%2)-offset,0)
     if (i%2) ctx.scale(-1,1)
-    ctx.drawImage(beach,0,0,1280,720)
+    if (beach.naturalWidth) ctx.drawImage(beach,0,0,1280,720)
+    else {
+      ctx.fillStyle = '#164967'
+      ctx.fillRect(0,0,1280,720)
+    }
     ctx.restore()
   }
   const floor = 585+Math.sin(elapsed*20)*3
@@ -183,9 +199,9 @@ function chaseFrame() {
   }
 }
 
-function chooseTeam() {
+function chooseTeam(firstLevel = 0) {
   show('selection')
-  levelIndex = 0
+  levelIndex = Number.isInteger(firstLevel) ? firstLevel : 0
   selected = []
   get('cast').replaceChildren()
   get('prompt').textContent = playerCount === 1 ? 'Выбери героя' : 'Игрок 1, выбери героя'
@@ -234,6 +250,10 @@ const tasks = {
   chase: 'Догоните разбежавшихся друзей',
   route: 'Соберите друзей по порядку номеров',
   escort: 'Проводите каждого друга в порт по одному',
+  aid: 'Останьтесь рядом с каждым другом на 1,5 секунды',
+  relay: 'Догоните друзей по порядку номеров',
+  convoy: 'Найдите друзей в темноте и отведите в порт по одному',
+  tracking: 'Поймайте беглецов при свете фонаря',
   night: 'Ищите друзей с фонарём. Каждые 6 секунд — вспышка!'
 }
 const levels = [
@@ -261,8 +281,43 @@ const levels = [
     name: 'Шторм', tasks: ['chase','route','night','escort','route'],
     spots: [[.15,.18],[.48,.2],[.86,.19],[.16,.51],[.85,.5],[.19,.8],[.48,.82]],
     roads: [.32,.66], trails: [.29,.69], speed: 1.3
+  },
+  {
+    name: 'Лазарет', tasks: ['aid','escort','aid','route'],
+    spots: [[.16,.22],[.47,.15],[.81,.32],[.27,.68],[.54,.82]],
+    roads: [.39,.58], trails: [.34], speed: 1.18
+  },
+  {
+    name: 'Каньон', tasks: ['relay','chase','relay','aid'],
+    spots: [[.18,.25],[.52,.17],[.78,.31],[.82,.64],[.58,.8],[.18,.64]],
+    roads: [.36], trails: [.25,.7], speed: 1.32
+  },
+  {
+    name: 'Маяк', tasks: ['convoy','night','escort','convoy','aid'],
+    spots: [[.17,.23],[.42,.15],[.84,.27],[.18,.52],[.35,.8],[.81,.57]],
+    roads: [.29,.67], trails: [.36], speed: 1.34
+  },
+  {
+    name: 'Затмение', tasks: ['tracking','relay','convoy','tracking'],
+    spots: [[.18,.19],[.48,.21],[.81,.18],[.16,.57],[.44,.78],[.83,.56]],
+    roads: [.37,.66], trails: [.28,.69], speed: 1.35
+  },
+  {
+    name: 'Вулкан', tasks: ['relay','aid','tracking','convoy','chase','route','aid','relay','tracking','convoy'],
+    spots: [[.17,.18],[.47,.16],[.83,.2],[.16,.47],[.82,.51],[.22,.81],[.54,.82]],
+    roads: [.34,.61], trails: [.29,.72], speed: 1.42
   }
 ]
+
+levels.forEach((level,i)=>get('levelChoice').add(new Option((i+1)+'. '+level.name,i)))
+
+function isEscort() {
+  return task==='escort' || task==='convoy'
+}
+
+function inOrder() {
+  return task==='route' || task==='relay'
+}
 
 function updatePatrols() {
   patrols.forEach((car,i) => {
@@ -282,13 +337,13 @@ function startStage(number) {
   for (const player of players) player.score = 0
   const remaining = names.map((_,i)=>i).filter(i=>!selected.includes(i))
   const spots = level.spots.slice()
-  const count = task === 'escort' ? 2+playerCount : spots.length
+  const count = isEscort() ? 2+playerCount : spots.length
   allies = Array.from({length:count},(_,i)=>{
     const [x,y] = spots.splice(Math.floor(Math.random()*spots.length),1)[0]
     const index = remaining.splice(Math.floor(Math.random()*remaining.length),1)[0]
     const originX = stage%2 ? 1-x : x
     const originY = stage%4 >= 2 ? 1-y : y
-    return {index,x:originX,y:originY,originX,originY,order:i+1}
+    return {index,x:originX,y:originY,originX,originY,order:i+1,aid:0}
   })
   patrols = [
     ...level.roads.map(y=>({y:stage%2 ? 1-y : y,vertical:false})),
@@ -362,11 +417,15 @@ function move(player,i,dt) {
     return
   }
   const found = allies.findIndex((friend,index)=>
-    (task!=='route' || index===0) && distance(friend,player)<.081)
+    (!inOrder() || index===0) && distance(friend,player)<.081)
   if (found>=0 && !needsPartner(player)) {
+    if (task==='aid') {
+      allies[found].aid += dt
+      if (allies[found].aid<1.5) return
+    }
     player.score++
     const [friend] = allies.splice(found,1)
-    if (task==='escort') player.passenger = friend
+    if (isEscort()) player.passenger = friend
     else rescued++
   }
 }
@@ -388,13 +447,20 @@ function portrait(ctx,character,color,radius) {
   ctx.strokeStyle = color
   ctx.stroke()
   ctx.clip()
-  ctx.drawImage(team,314*(i%4)+54,100+276*Math.floor(i/4),205,205,-radius,-radius,2*radius,2*radius)
+  if (team.naturalWidth) {
+    ctx.drawImage(team,314*(i%4)+54,100+276*Math.floor(i/4),205,205,-radius,-radius,2*radius,2*radius)
+  } else {
+    ctx.fillStyle = color
+    ctx.fill()
+    ctx.fillStyle = '#092331'
+    ctx.fillText(names[i][0],0,10)
+  }
   ctx.restore()
 }
 
 function advanceStage(dt) {
   updatePatrols()
-  if (task==='chase') {
+  if (['chase','relay','tracking'].includes(task)) {
     for (const friend of allies) {
       const angle = elapsed*1.6+friend.order
       friend.x = friend.originX+.067*Math.cos(angle)
@@ -420,7 +486,8 @@ function advanceStage(dt) {
 }
 
 function drawTargets(ctx,player) {
-  if (task==='night' && (elapsed-stageStart)%6 > 1.2) {
+  const dark = ['night','convoy','tracking'].includes(task) && (elapsed-stageStart)%6 > 1.2
+  if (dark) {
     const x = player.x*720
     const y = player.y*720
     const shade = ctx.createRadialGradient(x,y,95,x,y,185)
@@ -430,10 +497,17 @@ function drawTargets(ctx,player) {
     ctx.fillRect(0,0,720,720)
   }
   for (const friend of allies) {
-    if (task==='night' && (elapsed-stageStart)%6 > 1.2 && distance(friend,player)>.24) continue
-    const locked = task==='route' && friend!==allies[0]
+    if (dark && distance(friend,player)>.24) continue
+    const locked = inOrder() && friend!==allies[0]
     portrait(ctx,friend,locked?'#adc2d4':'#7eff63',35+3*Math.sin(5*elapsed))
-    if (task==='route') {
+    if (friend.aid>0) {
+      ctx.beginPath()
+      ctx.arc(friend.x*720,friend.y*720,51,-Math.PI/2,Math.PI*(2*friend.aid/1.5-.5))
+      ctx.strokeStyle = '#ffdb24'
+      ctx.lineWidth = 9
+      ctx.stroke()
+    }
+    if (inOrder()) {
       ctx.fillStyle = '#04233c'
       ctx.fillRect(friend.x*720,friend.y*720-46,38,38)
       ctx.fillStyle = locked?'white':'#7eff63'
@@ -469,7 +543,11 @@ function mapFrame(dt) {
     const count = player.passenger ? 'В порт!' : needsPartner(player) ? 'Ход напарника' : player.score
     const input = playerCount === 1 ? 'WASD / ← ↑ ↓ →' : i ? '← ↑ ↓ →' : 'WASD'
     title.textContent = names[player.index]+' · '+input+' · '+count+(ready[i]&&!active?' ✓':'')
-    ctx.drawImage(island,0,0,720,720)
+    if (island.naturalWidth) ctx.drawImage(island,0,0,720,720)
+    else {
+      ctx.fillStyle = '#176357'
+      ctx.fillRect(0,0,720,720)
+    }
     ctx.fillStyle = evacuate || player.passenger ? '#007a4c' : '#05223a'
     ctx.fillRect(473,550,120,54)
     ctx.fillStyle = 'white'
@@ -510,4 +588,9 @@ function frame(now) {
   }
   requestAnimationFrame(frame)
 }
-Promise.all([actors,team,beach,island].map(img=>img.decode())).then(()=>requestAnimationFrame(frame))
+if (get('solo').disabled) {
+  get('solo').disabled = false
+  get('solo').textContent = 'Играть одному'
+  get('solo').click()
+}
+requestAnimationFrame(frame)
