@@ -1,0 +1,75 @@
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body {
+  margin:0; color:white; background:radial-gradient(ellipse at top,#12687c,#041a2d);
+  text-align:center; font:bold 18px "Trebuchet MS",sans-serif; user-select:none;
+}
+section { min-height:100dvh; display:flex; flex-direction:column; align-items:center; justify-content:center }
+button,a {
+  background:linear-gradient(#164967,#05253d); color:white; border:2px solid #87ced6;
+  padding:.62em 1.15em; border-radius:1em; box-shadow:0 4px #031929, inset 0 2px #ffffff42;
+  text-decoration:none; font:inherit; font-size:clamp(14px,2.4vmin,22px); cursor:pointer; touch-action:manipulation;
+}
+button:active,a:active { transform:translateY(3px) }
+button:hover,a:hover { border-color:white; filter:brightness(1.13) }
+.gold {
+  background:linear-gradient(#fff184,#ffbc09 62%,#ff9400); color:#38220b;
+  border:3px solid #fff3ac; box-shadow:0 6px #b84903,0 9px 0 3px #412109;
+  font:900 clamp(21px,4vmin,42px) "Arial Black",sans-serif;
+}
+#home,#result { background:linear-gradient(#072c4e44,transparent 58%,#05223a66),url(beach.png) center/cover }
+nav { position:absolute; top:3%; width:94%; display:flex; justify-content:space-between }
+h1 {
+  margin:0; position:absolute; top:15%; transform:rotate(-4deg); font:900 min(12vw,18vh) "Arial Black",sans-serif;
+  color:#ffdc24; letter-spacing:-.05em; -webkit-text-stroke:.05em #341e13; paint-order:stroke fill;
+  text-shadow:0 .055em #f48900,0 .09em #bb4906,0 .12em #3d1a09,0 .15em .06em #271d19;
+}
+#brothers { width:min(100%,160vh); position:absolute; bottom:20%; pointer-events:none }
+footer { position:absolute; bottom:4%; display:flex; align-items:center; flex-direction:column; gap:2.6vh }
+#movie,#chase { height:100dvh; background:#031524; overflow:hidden }
+#gallery img { max-width:100%; max-height:calc(100dvh - 60px); margin-top:55px }
+video,#action { width:100%; height:100%; object-fit:contain }
+#skip,#pause,#back { position:fixed; top:10px; right:10px; z-index:2 }
+#back { left:10px; right:auto }
+h2,p { margin:8px 0; font-size:clamp(17px,3.8vmin,36px); text-shadow:0 3px 4px #031828 }
+p { font-size:clamp(14px,2.3vmin,20px) }
+#score { position:absolute; top:12%; background:#051e34ec; border-radius:18px; padding:10px 18px; max-width:95% }
+#strikes { position:absolute; bottom:5%; width:94%; display:flex; justify-content:space-around }
+#strikes button { width:46%; padding:1em 0; font-size:clamp(16px,3vmin,32px); touch-action:none }
+#strikes button.ready { background:#ffbe1c; border-color:white; color:#152e43; box-shadow:0 0 20px #ffbe1c }
+#cast { display:grid; grid-template-columns:repeat(4,1fr); gap:1vmin; width:min(94vw,78vh); margin:1vh 0 }
+#cast button {
+  aspect-ratio:1.16; padding:0; border-radius:10%; overflow:hidden;
+  background-image:url(team.png); background-size:400% 460%;
+  display:flex; align-items:flex-end; container-type:inline-size;
+}
+#cast span {
+  width:100%; background:#051c3d; color:white;
+  font-size:12cqw; line-height:1.65;
+}
+#cast button:disabled { opacity:.45; outline:3px solid #61e6ff }
+#selection,#expedition { padding:55px 0 15px }
+#maps { display:flex; gap:1vw }
+#maps canvas { width:min(48vw,72vh); display:block; border-radius:4%; border:3px solid var(--player); touch-action:none }
+#maps div { color:var(--player); font-size:clamp(15px,2.6vmin,24px) }
+#result h2,#result p { background:#052540ed; border-radius:15px; padding:12px 20px }
+#next { margin-top:24px }
+dialog { border:none; background:none; padding:24px }
+dialog::backdrop { background:#031424ba; backdrop-filter:blur(4px) }
+@media (orientation:portrait) {
+  #brothers { width:126%; bottom:36% }
+  #home { position:relative; overflow:hidden }
+  h1 { top:24% }
+  footer { bottom:10% }
+  #maps { flex-direction:column; gap:6px }
+  #maps canvas { width:min(94vw,calc(50dvh - 106px)) }
+  #strikes { bottom:14% }
+}
+@media (max-height:520px) {
+  #score { top:0; max-width:58% }
+  #selection,#expedition { padding:4px 0 }
+  #cast { width:min(90vw,75vh) }
+  #maps canvas { width:min(47vw,69vh) }
+  #strikes { bottom:2% }
+  #strikes button { padding:.65em 0 }
+}

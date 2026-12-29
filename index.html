@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дино-побег</title>
+<link rel="icon" href="thumbnail.png">
+<link rel="stylesheet" href="game.css">
+<body>
+<section id="home">
+  <nav><button id="teamButton">Команда</button><a href="map.html">Карта острова</a></nav>
+  <h1>ДИНО-ПОБЕГ</h1>
+  <canvas width="1280" height="720" id="brothers"></canvas>
+  <footer>
+    <button class="gold" id="start">Играть вдвоём</button>
+    <button id="quick">Поиск союзников</button>
+  </footer>
+</section>
+<section id="gallery" hidden>
+  <img src="team.png" alt="Команда Дино-побега">
+</section>
+<section id="movie" hidden>
+  <video src="intro.mp4" playsinline preload="metadata"></video>
+  <button id="skip">Пропустить ›</button>
+</section>
+<section id="chase" hidden>
+  <canvas id="action" width="1280" height="720"></canvas>
+  <h2 id="score"></h2>
+  <div id="strikes"><button>Шустрик · A</button><button>Дымок · L</button></div>
+</section>
+<section id="selection" hidden>
+  <h2 id="prompt"></h2>
+  <div id="cast"></div>
+  <button id="undo">Выбрать заново</button>
+</section>
+<section id="expedition" hidden>
+  <h2 id="mission"></h2>
+  <div id="maps"></div>
+  <p>Нажимайте на своей карте или используйте клавиши. Обходите джипы!</p>
+</section>
+<section id="result" hidden>
+  <h2 id="message"></h2>
+  <p id="detail"></p>
+  <button class="gold" id="next"></button>
+</section>
+<button id="back" hidden>‹ Меню</button>
+<button id="pause" hidden>Пауза</button>
+<dialog id="breakTime"><button class="gold" id="resume">Продолжить</button></dialog>
+<script src="game.js"></script>
+</body>
+</html>
