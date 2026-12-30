@@ -33,7 +33,7 @@ function show(id) {
   video.pause()
   for (const section of document.querySelectorAll('section')) section.hidden = section.id !== id
   get('back').hidden = id === 'home'
-  get('pause').hidden = !['chase','expedition','wild','cartoon'].includes(id)
+  get('pause').hidden = !['chase','expedition','wild','cartoon','trail','station'].includes(id)
   if (id!=='wild') releasePads()
   window.scrollTo(0,0)
 }
@@ -586,6 +586,7 @@ function mapFrame(dt) {
   }
 }
 
+setupBeacon()
 let previous = performance.now()
 function frame(now) {
   const dt = Math.min(.05,(now-previous)/1000)
@@ -596,6 +597,7 @@ function frame(now) {
     if (screen==='chase') chaseFrame()
     if (screen==='expedition') mapFrame(dt)
     if (screen==='wild') wildFrame(dt)
+    if (screen==='trail') trailFrame()
     if (screen==='cartoon') cartoonFrame()
   }
   requestAnimationFrame(frame)

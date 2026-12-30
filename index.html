@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дино-побег</title>
 <link rel="icon" href="thumbnail.png">
-<link rel="stylesheet" href="game.css?v=5">
-<link rel="preload" href="game.js?v=5" as="script">
+<link rel="stylesheet" href="game.css?v=6">
+<link rel="preload" href="game.js?v=6" as="script">
 <body>
 <section id="home">
   <nav><button id="teamButton">Команда</button><a href="map.html">Карта острова</a></nav>
@@ -17,8 +17,36 @@
       <button class="gold" id="start">Играть вдвоём</button>
     </div>
     <div><select id="location" aria-label="Локация"></select>
-    <button id="quick">Поиск на карте</button></div>
+    <button id="quick">Поиск на карте</button>
+    <button id="beacon">🔦 Тайна маяка</button></div>
   </footer>
+</section>
+<dialog id="book">
+  <h2>Тайна маяка</h2>
+  <select id="chapter" aria-label="Глава"></select>
+  <p id="story"></p>
+  <p class="trailHelp">На карте — WASD и стрелки. На станциях решайте задачи вместе, нажимая на поле. Звезда — дополнительный приз.</p>
+  <p id="record"></p>
+  <form method="dialog">
+    <button value="1">Одному</button>
+    <button value="2">Вдвоём</button>
+    <button value="">Назад</button>
+  </form>
+</dialog>
+<section id="station" hidden>
+  <div id="console">
+    <h2 id="stationTitle"></h2>
+    <p id="instructions"></p>
+    <div id="board"></div>
+    <p id="readout" aria-live="polite"></p>
+    <div id="tools"></div>
+  </div>
+</section>
+<section id="trail" hidden>
+  <h2 id="route"></h2>
+  <canvas id="maze" width="1020" height="660"></canvas>
+  <div id="task"><span id="goal"></span><button id="guide">Подсказка</button></div>
+  <div id="arrows"></div>
 </section>
 <dialog id="quickMode">
   <h2>Поиск союзников</h2>
@@ -79,6 +107,8 @@
 </dialog>
 <script src="combat.js?v=5"></script>
 <script src="adventure.js?v=5"></script>
-<script src="game.js?v=5" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=5&quot;&gt;Повторить&lt;/a&gt;'"></script>
+<script src="stations.js?v=7"></script>
+<script src="beacon.js?v=7"></script>
+<script src="game.js?v=6" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=6&quot;&gt;Повторить&lt;/a&gt;'"></script>
 </body>
 </html>
