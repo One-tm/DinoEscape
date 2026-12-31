@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Дино-побег</title>
 <link rel="icon" href="thumbnail.png">
-<link rel="stylesheet" href="game.css?v=6">
+<link rel="stylesheet" href="game.css?v=9">
 <link rel="preload" href="game.js?v=6" as="script">
 <body>
 <section id="home">
@@ -25,7 +25,7 @@
   <h2>Тайна маяка</h2>
   <select id="chapter" aria-label="Глава"></select>
   <p id="story"></p>
-  <p class="trailHelp">На карте — WASD и стрелки. На станциях решайте задачи вместе, нажимая на поле. Звезда — дополнительный приз.</p>
+  <p class="trailHelp">У каждого по 5 жизней. Двигайтесь на WASD или стрелках. Удерживайте H или L для стрельбы. На финише побеждает игрок с большим счётом. Все правила в паузе.</p>
   <p id="record"></p>
   <form method="dialog">
     <button value="1">Одному</button>
@@ -36,6 +36,7 @@
 <section id="station" hidden>
   <div id="console">
     <h2 id="stationTitle"></h2>
+    <label id="practiceLabel"><input type="checkbox" id="practice"> Тренировка · без лимита ходов</label>
     <p id="instructions"></p>
     <div id="board"></div>
     <p id="readout" aria-live="polite"></p>
@@ -44,6 +45,7 @@
 </section>
 <section id="trail" hidden>
   <h2 id="route"></h2>
+  <div id="arenaScore"></div>
   <canvas id="maze" width="1020" height="660"></canvas>
   <div id="task"><span id="goal"></span><button id="guide">Подсказка</button></div>
   <div id="arrows"></div>
@@ -97,6 +99,15 @@
 <button id="back" hidden>‹ Меню</button>
 <button id="pause" hidden>Пауза</button>
 <dialog id="breakTime">
+  <div id="arenaRules">
+    <h2>Охота за янтарём</h2>
+    <p>Шустрик · WASD · H огонь · F бомба · G сеть<br>Дымок · стрелки · L огонь · J бомба · K сеть</p>
+    <p>Удерживайте 🎯 для стрельбы. Цветная точка показывает направление. Стены останавливают выстрел.</p>
+    <p>Янтарь +10 · Находка +60 · Пара +120 · Доставка +60 · Звезда +100. Выполните общее задание и первыми доберитесь до флага за +150.</p>
+    <p>⚡ На 7 секунд можно ловить монстриков. Сеть ловит одного. Заряд через 1,6 с бьёт крестом на две клетки и открывает проходы в кирпичах.</p>
+    <p>Первая победа над каждым монстриком +100. Взрыв или столкновение отнимает жизнь и 40 очков. После удара действует защита 3 секунды.</p>
+    <p>Если напарник продержится 5 секунд, вы вернётесь в игру. Если жизни кончились у всех, повторите лабиринт.</p>
+  </div>
   <div id="rules">
     <p>Шустрик · A/D бег · W прыжок · F огонь · G строить · H бросить · R ломать</p>
     <p>Дымок · ←/→ бег · ↑ прыжок · J огонь · K строить · L бросить · I ломать</p>
@@ -107,8 +118,9 @@
 </dialog>
 <script src="combat.js?v=5"></script>
 <script src="adventure.js?v=5"></script>
-<script src="stations.js?v=7"></script>
-<script src="beacon.js?v=7"></script>
+<script src="stations.js?v=9"></script>
+<script src="arcade.js?v=9"></script>
+<script src="beacon.js?v=9"></script>
 <script src="game.js?v=6" onerror="document.querySelector('footer').innerHTML='Игра не загрузилась. &lt;a href=&quot;?retry=6&quot;&gt;Повторить&lt;/a&gt;'"></script>
 </body>
 </html>

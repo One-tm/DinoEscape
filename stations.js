@@ -9,6 +9,14 @@ function enterStation(chapter,room) {
   }
   const board = get('board')
   const tools = get('tools')
+  const practice = get('practice')
+  practice.checked = Boolean(journal.practice)
+  let refresh = ()=>{}
+  practice.onchange = () => {
+    journal.practice = practice.checked
+    try { localStorage.setItem(saveKey,JSON.stringify(journal)) } catch { canSave = false }
+    refresh()
+  }
   board.replaceChildren()
   tools.replaceChildren()
   board.className = ''
@@ -20,8 +28,11 @@ function enterStation(chapter,room) {
     get('stationTitle').textContent = (chapter+1)+' · '+name+' · '+(room+1)+'/5'
     get('instructions').textContent = rules
   }
-  function status(text) {
-    get('readout').textContent = text
+  function status(text,bonus='') {
+    refresh = () => {
+      get('readout').textContent = practice.checked ? text : text+bonus
+    }
+    refresh()
   }
   function button(parent,text,action) {
     const node = document.createElement('button')
@@ -63,15 +74,19 @@ function enterStation(chapter,room) {
         cell.classList.toggle('lit',lights[i])
         cell.textContent = lights[i]?'☀':'○'
       })
-      status('Осталось ходов — '+(limit-moves.length)+' · ⭐ за '+scramble.size+' или меньше')
+      const left = limit-moves.length
+      get('readout').textContent = practice.checked ? 'Ходы · '+moves.length+' · ∞' :
+        left<=0 ? 'Лимит исчерпан. Включите тренировку или отмените ходы.' :
+        'Осталось ходов — '+left+' · ⭐ за '+scramble.size+' или меньше'
     }
     function press(i) {
-      if (moves.length===limit) return status('Ходы закончились. Отмените ход или начните сначала.')
+      if (!practice.checked && moves.length>=limit) return
       moves.push(i)
       toggle(i)
       paint()
       if (lights.every(Boolean)) won(moves.length<=scramble.size)
     }
+    refresh = paint
     button(tools,'Отменить ход',()=>{
       if (moves.length) toggle(moves.pop())
       paint()
@@ -137,7 +152,7 @@ function enterStation(chapter,room) {
         cell.setAttribute('aria-label',ends.join(', '))
         cell.classList.toggle('wet',wet.has(i))
       })
-      status('Вода · '+wet.size+'/'+cells.length+' · Повороты '+moves+' · ⭐ до '+2*n*n)
+      status('Вода · '+wet.size+'/'+cells.length+' · Повороты '+moves,' · ⭐ до '+2*n*n)
       if (wet.size===cells.length) won(moves<=2*n*n)
     }
     paint()
@@ -178,7 +193,7 @@ function enterStation(chapter,room) {
       cells.forEach((cell,i)=>{
         cell.textContent = rocks.has(i)?'🪨':i===path.at(-1)?'🐧':i===goal?'🏁':''
       })
-      status('Ходы · '+(path.length-1)+' · ⭐ за '+minimum)
+      status('Ходы · '+(path.length-1),' · ⭐ за '+minimum)
     }
     dirs.forEach((step,i)=>button(tools,['←','→','↑','↓'][i],()=>{
       const next = slide(path.at(-1),step)
@@ -203,7 +218,7 @@ function enterStation(chapter,room) {
     board.className = 'log'
     let guess = ''
     function paint() {
-      status(guess.padEnd(length,'_').split('').join('  ')+'  ·  ⭐ за 7 попыток')
+      status(guess.padEnd(length,'_').split('').join('  '),'  ·  ⭐ за 7 попыток')
     }
     for (const digit of digits) button(tools,digit,()=>{
       if (guess.length<length && !guess.includes(digit)) guess+=digit
@@ -248,7 +263,7 @@ function enterStation(chapter,room) {
           dock.append(box)
         }
       })
-      status('Ходы · '+moves+' · ⭐ за '+(2**n-1))
+      status('Ходы · '+moves,' · ⭐ за '+(2**n-1))
     }
     function move(i) {
       if (from===null) {
@@ -302,7 +317,7 @@ function enterStation(chapter,room) {
         }
       }
     }
-    status('⭐ за решение с первой проверки')
+    status('Проверяйте рисунок',' · ⭐ за решение с первой проверки')
     button(tools,'Проверить',()=>{
       const data = rows.map((_,r)=>marks.slice(r*n,r*n+n).reduce((bits,m)=>bits*2+Number(m===1),0))
       if (data.every((row,i)=>runs(row)===runs(rows[i]) && runs(column(data,i))===cols[i])) return won(!attempts)

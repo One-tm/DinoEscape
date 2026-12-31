@@ -163,3 +163,21 @@ footer>div:last-child,#book form,#task,#arrows { display:flex; flex-wrap:wrap; j
 #board.docks button { aspect-ratio:auto; height:230px; display:flex; align-items:center; flex-direction:column-reverse; gap:4px; font-size:20px; padding-bottom:12px; border-radius:12px }
 #board.docks span { background:#19a7b3; color:white; border:2px solid #052540; border-radius:6px; padding:4px 0 }
 #guide:disabled { opacity:.6; cursor:default }
+#arenaScore { display:flex; gap:4vw; padding:4px 16px; background:#031929ee; border-radius:14px; margin-bottom:7px; font-size:clamp(14px,2.4vmin,22px) }
+#arenaRules { background:#052540; color:white; padding:12px 20px; border-radius:16px; max-width:540px; font-size:clamp(14px,2.3vmin,18px) }
+#trail[hidden] ~ #breakTime #arenaRules { display:none }
+#maze { width:min(97vw,calc((100dvh - 246px)*1.545)) }
+#arrows button:disabled { opacity:.65 }
+#arrows button:nth-last-child(-n+3) { border-color:currentColor; background:#063b4d }
+#practiceLabel { display:inline-flex; gap:8px; align-items:center; font-size:16px; padding:7px; cursor:pointer; color:#bdeff7 }
+#practice { width:20px; height:20px; accent-color:#ffda50; margin:0 }
+#practiceLabel:has(:checked) { color:#ffda50 }
+@media (max-width:620px) {
+  #arrows { flex-direction:column }
+  #arrows button { width:min(13vw,50px) }
+}
+@media (max-height:520px) {
+  #maze { width:min(92vw,calc((100dvh - 162px)*1.545)) }
+  #arrows { flex-direction:row; gap:5px }
+  #arrows button { width:6.7vw; max-width:42px }
+}

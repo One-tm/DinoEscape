@@ -55,12 +55,14 @@ function setupBeacon() {
     const chapter = Number(select.value)
     enterTrail(chapter,(journal.rooms[chapter] || 0)%5)
   }
-  controls.forEach((group,i)=>{
+  const arenaKeys = controls.map((group,i)=>group.concat(actionKeys[i].slice(0,3)))
+  arenaKeys.forEach((group,i)=>{
     const pad = document.createElement('div')
     pad.style.color = colors[i]
     group.forEach((code,d)=>{
       const button = document.createElement('button')
-      button.textContent = ['←','→','↑','↓'][d]
+      button.textContent = ['←','→','↑','↓','💣','🕸️','🎯'][d]
+      if (d>=4) button.title = ['Заряд','Ловушка','Огонь'][d-4]+' · '+code.slice(3)
       button.onpointerdown = event => {
         event.preventDefault()
         button.setPointerCapture(event.pointerId)
@@ -72,7 +74,7 @@ function setupBeacon() {
     get('arrows').append(pad)
   })
   window.addEventListener('keydown',event=>{
-    if (screen!=='trail' || get('breakTime').open || !controls.some(group=>group.includes(event.code))) return
+    if (screen!=='trail' || get('breakTime').open || !arenaKeys.some(group=>group.includes(event.code))) return
     event.preventDefault()
     if (!event.repeat) trailPress(event.code)
   })
@@ -87,8 +89,16 @@ function setupBeacon() {
 
 function trailPress(code) {
   if (screen!=='trail' || get('breakTime').open) return
+  const owner = actionKeys.findIndex(group=>group.includes(code))
+  if (fireKeys.includes(code)) {
+    keys.add(code)
+    trail.heroes[playerCount===1?0:owner].trigger = true
+    return
+  }
+  if (owner>=0) return placeDevice(playerCount===1?0:owner,actionKeys[owner].indexOf(code))
   keys.add(code)
   const i = playerCount===1 ? 0 : controls.findIndex(group=>group.includes(code))
+  trail.heroes[i].aim = trailSteps[controls.flat().indexOf(code)%4]
   trail.heroes[i].tap = code
   trail.heroes[i].next = elapsed
 }
@@ -121,7 +131,7 @@ function makeTrail(chapter,room) {
     const cell = 18+random(151)
     if (cell%17>0 && cell%17<16 && trailSteps.some(d=>paths.has(cell+d) && paths.has(cell-d))) paths.add(cell)
   }
-  const spots = [...paths].filter(cell=>cell%17%2 && Math.floor(cell/17)%2 && cell!==18 && cell!==168)
+  const spots = [...paths].filter(cell=>cell%17%2 && Math.floor(cell/17)%2 && cell!==18 && cell!==32 && cell!==168)
   const take = () => spots.splice(random(spots.length),1)[0]
   const mode = trailModes[(chapter+room/2)%4]
   const extra = Math.floor(chapter/8)
@@ -144,6 +154,7 @@ function enterTrail(chapter,room) {
   show('trail')
   ready.fill(true)
   trail = makeTrail(chapter,room)
+  setupArena()
   updateGuide()
   get('arrows').lastElementChild.hidden = playerCount===1
   get('trail').style.backgroundImage = 'linear-gradient(#03243cd9,#03243cba),url(island.png)'
@@ -183,10 +194,12 @@ function visitTrail(hero,stopped=false) {
   const t = trail
   const cell = hero.at
   if (cell===t.star) {
+    hero.score+=100
     t.star = null
     effect('spring')
   }
   if (hero.cargo && cell===t.base) {
+    hero.score+=60
     hero.cargo = false
     effect('spring')
   }
@@ -210,6 +223,7 @@ function visitTrail(hero,stopped=false) {
     t.first = null
   }
   t.items.delete(cell)
+  hero.score+=t.mode==='pairs'?120:60
   effect('pop')
 }
 
@@ -219,7 +233,13 @@ function finishTrail() {
   journal.rooms[chapter] = room+1
   const next = chapter+1
   journal.chapter = room===4 && chapters[next] ? next : chapter
+  if (trail.heroes) arenaResult(()=>continueChapter(chapter,room))
   try { localStorage.setItem(saveKey,JSON.stringify(journal)) } catch { canSave = false }
+  if (!trail.heroes) continueChapter(chapter,room)
+}
+
+function continueChapter(chapter,room) {
+  const next = chapter+1
   if (room<4) return enterTrail(chapter,room+1)
   if (chapters[next]) {
     result('Глава '+(next+1)+' · '+chapters[next][0],chapters[next][1],'В путь!',()=>enterTrail(next,(journal.rooms[next] || 0)%5))
@@ -233,23 +253,29 @@ function trailFrame() {
   if (t.second!==null && elapsed>=t.hideAt) t.first = t.second = null
   const high = elapsed%4>2.3
   for (const [i,hero] of t.heroes.entries()) {
-    if (elapsed<hero.next) continue
-    const code = hero.tap || [...keys].reverse().find(key=>playerCount===1 || controls[i].includes(key))
+    if (!hero.hearts || elapsed<hero.next || elapsed<hero.stun) continue
+    const code = hero.tap || [...keys].reverse().find(key=>controls[i].includes(key) || (playerCount===1 && controls[1].includes(key)))
     hero.tap = null
     if (!code) {
       if (t.mode==='pairs' && elapsed>=hero.next+.16) visitTrail(hero,true)
       continue
     }
     const dir = controls.flat().indexOf(code)%4
-    const to = hero.at+trailSteps[dir]
+    hero.aim = trailSteps[dir]
+    const to = hero.at+hero.aim
     if (!t.paths.has(to) || (high && t.waves.has(to))) continue
     hero.at = to
+    collectAmber(hero)
     if (dir<2) hero.left = dir===0
     hero.next = elapsed+.19
     visitTrail(hero)
   }
   const remaining = t.items.size+t.heroes.filter(p=>p.cargo).length
-  if (!remaining && t.heroes.every(p=>p.at===t.exit)) return finishTrail()
+  updateArena()
+  if (t.heroes.every(hero=>!hero.hearts)) {
+    return result('Жизни закончились', 'Глава '+(t.chapter+1)+' · Участок '+(t.room+1)+'/5', 'Повторить лабиринт',()=>enterTrail(t.chapter,t.room))
+  }
+  if (!remaining && t.heroes.some(p=>p.at===t.exit && p.stun<=elapsed)) return finishTrail()
   const goals = {
     find:'Соберите все '+chapters[t.chapter][2],
     carry:'Несите '+chapters[t.chapter][2]+' по одному к 🏠',
@@ -257,7 +283,7 @@ function trailFrame() {
     pairs:'Стойте на 🐚 · Найдите пары'
   }
   const goal = remaining ? goals[t.mode]+(high && t.waves.size?' · 🌊 Переждите прилив':'') :
-    (playerCount===1?'Идите к флагу 🏁':'Оба к флагу 🏁')
+    (playerCount===1?'Идите к флагу 🏁':'Наперегонки к флагу 🏁')
   get('goal').textContent = goal
   get('route').textContent = (t.chapter+1)+'. '+chapters[t.chapter][0]+' · '+(t.room+1)+'/5 · '+(t.count-remaining)+'/'+t.count+(t.star===null?' ⭐':'')
   drawTrail(high)
@@ -298,6 +324,7 @@ function drawTrail(high) {
       tile(cell,23,12,'#fff4',-6)
     }
   }
+  drawArenaFloor(tile,icon)
   for (const cell of t.waves) icon(cell,high?'🌊':'💧',high?43:23)
   if (t.star!==null) icon(t.star,'⭐')
   if (t.mode==='carry') icon(t.base,'🏠')
@@ -314,6 +341,7 @@ function drawTrail(high) {
       icon(cell,expression,19)
     } else icon(cell,chapters[t.chapter][2])
   }
+  drawArenaActors(ctx,x,y,tile,icon)
   if (t.night) {
     for (let cell=0;cell<187;cell++) {
       const distance = Math.min(...t.heroes.map(p=>Math.hypot(x(cell)-x(p.at),y(cell)-y(p.at))))
@@ -336,7 +364,8 @@ function drawTrail(high) {
     })
   }
   t.heroes.forEach((hero,i)=>{
-    const together = t.heroes.length===2 && t.heroes[0].at===t.heroes[1].at
+    if (!hero.hearts) return
+    const together = t.heroes.every(p=>p.hearts && p.at===hero.at) && t.heroes.length===2
     const px = x(hero.at)+(together?(i?14:-14):0)
     const py = y(hero.at)+21
     ctx.fillStyle = colors[i]
@@ -346,7 +375,17 @@ function drawTrail(high) {
     ctx.ellipse(px,py,together?15:24,7,0,0,Math.PI*2)
     ctx.fill()
     ctx.stroke()
+    if (hero.shield>elapsed) ctx.globalAlpha=.6
     sprite(ctx,2+i,px,py,together?40:65,hero.left,Math.sin(elapsed*5)*.045)
+    ctx.globalAlpha=1
+    ctx.fillStyle = colors[i]
+    ctx.strokeStyle = '#07354c'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    ctx.arc(px+hero.aim%17*24,py-16+Math.trunc(hero.aim/17)*24,5,0,Math.PI*2)
+    ctx.fill()
+    ctx.stroke()
+    if (hero.stun>elapsed) icon(hero.at,'💫',28,-24)
     if (hero.cargo) icon(hero.at,chapters[t.chapter][2],28,-27)
   })
 }
