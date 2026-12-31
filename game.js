@@ -13,9 +13,10 @@ const beach = loadImage('beach.png')
 const team = loadImage('team.png')
 const island = loadImage('island.png')
 const actors = loadImage('actors.png')
+const raptors = loadImage('raptors.png')
 const boxes = [
-  [80,26,542,331], [670,6,829,352], [64,365,612,265],
-  [808,365,613,265], [262,644,243,374]
+  [80,26,542,331], [670,6,829,352], [0,0,1254,600],
+  [0,635,1254,619], [262,644,243,374]
 ]
 let screen = 'home'
 let elapsed = 0
@@ -83,7 +84,8 @@ quickMode.onclose = () => {
 get('undo').onclick = () => chooseTeam(levelIndex)
 
 function sprite(ctx,index,x,y,width,reverse=false,angle=0) {
-  if (!actors.naturalWidth) {
+  const sheet = index===2 || index===3 ? raptors : actors
+  if (!sheet.naturalWidth) {
     ctx.save()
     ctx.textAlign = 'center'
     ctx.font = Math.min(96,width*.65)+'px sans-serif'
@@ -97,7 +99,7 @@ function sprite(ctx,index,x,y,width,reverse=false,angle=0) {
   ctx.translate(x,y)
   ctx.rotate(angle)
   ctx.scale(reverse ? -1 : 1,1)
-  ctx.drawImage(actors,...box,-width/2,-height,width,height)
+  ctx.drawImage(sheet,...box,-width/2,-height,width,height)
   ctx.restore()
 }
 
@@ -217,6 +219,11 @@ function chooseTeam(firstLevel = 0) {
     caption.textContent = name
     card.append(caption)
     card.style.backgroundPosition = (index%4*100/3)+'% '+[9,37,65,93][Math.floor(index/4)]+'%'
+    if (index<2) {
+      card.style.backgroundImage = 'url(raptors.png)'
+      card.style.backgroundSize = '230% auto'
+      card.style.backgroundPosition = index===0?'100% 0%':'100% 92%'
+    }
     card.onclick = () => {
       selected.push(index)
       card.disabled = true
@@ -455,7 +462,11 @@ function portrait(ctx,character,color,radius) {
   ctx.strokeStyle = color
   ctx.stroke()
   ctx.clip()
-  if (team.naturalWidth) {
+  if (i<2 && raptors.naturalWidth) {
+    ctx.fillStyle = '#164967'
+    ctx.fill()
+    ctx.drawImage(raptors,792,boxes[i+2][1],460,460,-radius,-radius,2*radius,2*radius)
+  } else if (team.naturalWidth) {
     ctx.drawImage(team,314*(i%4)+54,100+276*Math.floor(i/4),205,205,-radius,-radius,2*radius,2*radius)
   } else {
     ctx.fillStyle = color
